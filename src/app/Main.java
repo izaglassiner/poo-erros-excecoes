@@ -23,9 +23,6 @@ public class Main {
                     case 2:
                         Entrada.menu_relatorios(s, input);
                         break;
-                    default:
-                        System.out.println("Opção inválida.");
-                        break;
                 }
                 op = Entrada.menu(input);
             }

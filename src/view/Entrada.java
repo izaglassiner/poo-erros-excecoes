@@ -17,7 +17,7 @@ import java.util.Scanner;
 
 /**
  * Classe com as rotinas de entrada e saída do projeto
- * @author Hilario Seibel Junior, Gariela Prajo Beretta e Izabelly Cristine Glassiner Coutinho
+ * @author Hilario Seibel Junior, Gabriela Prajo Beretta e Izabelly Cristine Glassiner Coutinho
  */
 public class Entrada {
 
@@ -74,6 +74,12 @@ public class Entrada {
         // Imprime uma mensagem ao usuário, lê uma linha contendo um inteiro e retorna este inteiro
         String linha = Entrada.lerLinha(msg, input);
         return Integer.parseInt(linha);
+    }
+
+    public static double lerDouble(String msg, Scanner input) throws NumberFormatException {
+        // Imprime uma mensagem ao usuário, lê uma linha contendo um double e retorna este double
+        String linha = Entrada.lerLinha(msg, input);
+        return Double.parseDouble(linha);
     }
 
     /**
@@ -151,9 +157,7 @@ public class Entrada {
                         System.out.println("Opção Inválida.");
                         repetir = true;
                 }
-            }
-            // NumberFormatException vem antes porque é subclasse de IllegalArgumentException
-            catch (NumberFormatException e) {
+            } catch (NumberFormatException e) {
                 System.out.println("Erro: valor inválido, era esperado um número.");
                 repetir = true;
             } catch (IllegalArgumentException e) {
@@ -189,7 +193,7 @@ public class Entrada {
         }
 
         String codigoArea = Entrada.lerLinha("Digite o código da área do curso: ", input);
-        Area area = Entrada.buscarArea(s, codigoArea);
+        Area area = s.buscarArea(codigoArea);
 
         s.cadastrarCurso(new Curso(codigo, nome), area);
         System.out.println("Curso cadastrado com sucesso!");
@@ -200,7 +204,7 @@ public class Entrada {
             throws CadastroDuplicadoException, ItemNaoEncontradoException {
         String nome = Entrada.lerLinha("Digite o nome do ingressante: ", input);
         String matricula = Entrada.lerLinha("Digite a matrícula do ingressante: ", input);
-        String textoSemestre = Entrada.lerLinha("Digite o semestre de ingresso: ", input);
+        int semestre = Entrada.lerInteiro("Digite o semestre de ingresso: ", input);
 
         System.out.println("Cursos cadastrados:");
         for (Curso c : s.getCursos()) {
@@ -208,9 +212,7 @@ public class Entrada {
         }
 
         String codigoCurso = Entrada.lerLinha("Digite o código do curso do aluno: ", input);
-
-        int semestre = Integer.parseInt(textoSemestre);
-        Curso curso = Entrada.buscarCurso(s, codigoCurso);
+        Curso curso = s.buscarCurso(codigoCurso);
 
         s.cadastrarAluno(new Ingressante(nome, matricula, semestre), curso);
         System.out.println("Aluno ingressante cadastrado com sucesso!");
@@ -228,7 +230,7 @@ public class Entrada {
         }
 
         String codigoCurso = Entrada.lerLinha("Digite o código do curso do aluno: ", input);
-        Curso curso = Entrada.buscarCurso(s, codigoCurso);
+        Curso curso = s.buscarCurso(codigoCurso);
 
         s.cadastrarAluno(new Concluinte(nome, matricula), curso);
         System.out.println("Aluno concluinte cadastrado com sucesso!");
@@ -244,7 +246,7 @@ public class Entrada {
         }
 
         String matricula = Entrada.lerLinha("Digite a matrícula do aluno que respondeu ao questionário: ", input);
-        Aluno aluno = Entrada.buscarAluno(s, matricula);
+        Aluno aluno = s.buscarAluno(matricula);
 
         aluno.cadastrarResposta();
         System.out.println("Resposta cadastrada com sucesso!");
@@ -260,24 +262,21 @@ public class Entrada {
         }
 
         String matricula = Entrada.lerLinha("Digite a matrícula do aluno que realizou a prova: ", input);
-        Aluno aluno = s.getAluno(matricula);
+        Aluno aluno = s.buscarAluno(matricula);
 
         if (aluno instanceof Concluinte c) {
             if (c.getPresente()) {
                 throw new IllegalArgumentException("o aluno " + matricula + " já tem resultado de prova cadastrado.");
             }
 
-            String nota1 = Entrada.lerLinha("Digite o valor da nota de formação geral: ", input);
-            String nota2 = Entrada.lerLinha("Digite o valor da nota de conhecimentos específicos: ", input);
-
-            double n1 = Double.parseDouble(nota1);
-            double n2 = Double.parseDouble(nota2);
+            double n1 = Entrada.lerDouble("Digite o valor da nota de formação geral: ", input);
+            double n2 = Entrada.lerDouble("Digite o valor da nota de conhecimentos específicos: ", input);
 
             c.cadastrarProva(n1, n2);
             System.out.println("Prova cadastrada com sucesso!");
             Entrada.salvarDados(s);
         } else {
-            throw new ItemNaoEncontradoException("concluinte não encontrado.");
+            throw new IllegalArgumentException("o aluno " + matricula + " é ingressante e não realiza prova.");
         }
     }
 
@@ -353,7 +352,6 @@ public class Entrada {
     }
 
     public static void imprimirConceitoDoCurso(Curso c) {
-        // Locale.US para a média sair com ponto (8.73) e não com vírgula
         String media = String.format(Locale.US, "%.2f", c.calcularMedia());
         System.out.println(c + " - Média: " + media + " - Conceito: " + c.calcularConceito());
     }
@@ -367,7 +365,7 @@ public class Entrada {
     }
 
     public static void imprimirAlunoIrregular(Aluno a, Curso c) {
-        System.out.println(a + " - Curso: " + c);
+        System.out.println(a + " - CURSO: " + c);
     }
 
     public static void imprimirFimDaEntrada() {
@@ -392,35 +390,6 @@ public class Entrada {
         } catch (IOException e) {
             System.out.println("Erro ao salvar os dados no arquivo: " + e.getMessage());
         }
-    }
-
-    // Metodos de busca usados pelos cadastros
-
-    private static Area buscarArea(Sistema s, String codigo) throws ItemNaoEncontradoException {
-        Area encontrada = s.getArea(codigo);
-
-        if (encontrada == null) {
-            throw new ItemNaoEncontradoException("área não encontrada.");
-        }
-        return encontrada;
-    }
-
-    private static Curso buscarCurso(Sistema s, String codigo) throws ItemNaoEncontradoException {
-        Curso encontrado = s.getCurso(codigo);
-
-        if (encontrado == null) {
-            throw new ItemNaoEncontradoException("curso não encontrado.");
-        }
-        return encontrado;
-    }
-
-    private static Aluno buscarAluno(Sistema s, String matricula) throws ItemNaoEncontradoException {
-        Aluno encontrado = s.getAluno(matricula);
-
-        if (encontrado == null) {
-            throw new ItemNaoEncontradoException("aluno não encontrado.");
-        }
-        return encontrado;
     }
 
 }

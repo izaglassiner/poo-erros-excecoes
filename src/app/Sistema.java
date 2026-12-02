@@ -6,6 +6,7 @@ import model.Area;
 import model.CadastroDuplicadoException;
 import model.ComparaCursoPorMedia;
 import model.Curso;
+import model.ItemNaoEncontradoException;
 import model.Salvavel;
 import view.Entrada;
 
@@ -82,6 +83,7 @@ public class Sistema {
         for (Area a : this.areas.values()) {
             if (a.getNome().equals(nomeArea)) {
                 area = a;
+                break;
             }
         }
 
@@ -152,15 +154,27 @@ public class Sistema {
         return this.alunos.values();
     }
 
-    public Area getArea(String codigo) {
-        return this.areas.get(codigo);
+    public Area buscarArea(String codigo) throws ItemNaoEncontradoException {
+        Area encontrada = this.areas.get(codigo);
+        if (encontrada == null) {
+            throw new ItemNaoEncontradoException("área não encontrada.");
+        }
+        return encontrada;
     }
 
-    public Curso getCurso(String codigo) {
-        return this.cursos.get(codigo);
+    public Curso buscarCurso(String codigo) throws ItemNaoEncontradoException {
+        Curso encontrado = this.cursos.get(codigo);
+        if (encontrado == null) {
+            throw new ItemNaoEncontradoException("curso não encontrado.");
+        }
+        return encontrado;
     }
 
-    public Aluno getAluno(String matricula) {
-        return this.alunos.get(matricula);
+    public Aluno buscarAluno(String matricula) throws ItemNaoEncontradoException {
+        Aluno encontrado = this.alunos.get(matricula);
+        if (encontrado == null) {
+            throw new ItemNaoEncontradoException("aluno não encontrado.");
+        }
+        return encontrado;
     }
 }

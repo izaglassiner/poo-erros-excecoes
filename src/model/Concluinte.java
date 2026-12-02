@@ -16,10 +16,10 @@ public class Concluinte extends Aluno {
         if (this.presente) {
             throw new IllegalArgumentException("o aluno " + this.getMatricula() + " já tem resultado de prova cadastrado.");
         }
-        if (!(n1 >= 0 && n1 <= 10)) {
+        if (n1 < 0 || n1 > 10) {
             throw new IllegalArgumentException("nota de formação geral inválida. A nota deve estar entre 0 e 10.");
         }
-        if (!(n2 >= 0 && n2 <= 10)) {
+        if (n2 < 0 || n2 > 10) {
             throw new IllegalArgumentException("nota de conhecimentos específicos inválida. A nota deve estar entre 0 e 10.");
         }
 

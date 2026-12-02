@@ -3,8 +3,11 @@ package model;
 public class Ingressante extends Aluno {
     private int semIngresso;
 
-    public Ingressante(String nome, String matricula, int semIngresso){
+    public Ingressante(String nome, String matricula, int semIngresso) throws IllegalArgumentException {
         super(nome, matricula);
+        if (semIngresso <= 0) {
+            throw new IllegalArgumentException("semestre de ingresso inválido. Digite um valor maior que zero.");
+        }
         this.semIngresso = semIngresso;
     }
 
